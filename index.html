@@ -570,29 +570,32 @@
 
                     <div class="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-gradient-to-br from-pink-100 via-rose-50 to-amber-50 border border-pink-100">
                         <!-- Ilustrasi SVG Estetik Default agar tajam & tidak pernah rusak -->
-                        <svg id="defaultPhotoSvg" viewBox="0 0 400 500" class="w-full h-full object-cover">
-                            <defs>
-                                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#ffe4ec"/>
-                                    <stop offset="50%" stop-color="#ffd1e0"/>
-                                    <stop offset="100%" stop-color="#fff0d9"/>
-                                </linearGradient>
-                            </defs>
-                            <rect width="400" height="500" fill="url(#bgGrad)"/>
-                            <circle cx="200" cy="210" r="110" fill="#ffffff" opacity="0.65"/>
-                            <!-- Hati Ganda -->
-                            <path d="M200 265 C200 265 130 215 130 172 C130 148 150 132 172 132 C186 132 196 140 200 150 C204 140 214 132 228 132 C250 132 270 148 270 172 C270 215 200 265 200 265 Z" fill="#f472b6"/>
-                            <text x="200" y="340" text-anchor="middle" font-family="'Playfair Display', serif" font-size="24" font-weight="bold" fill="#4a2c36">Vanessa Desta Vierie</text>
-                            <text x="200" y="372" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" fill="#9d174d">Sweet 16th Memories ✨</text>
-                            <text x="200" y="405" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" fill="#be185d">(Klik tombol di bawah untuk pasang foto kita)</text>
-                        </svg>
+                        <!-- Tambahkan class="hidden" pada svg default agar tidak menutupi foto -->
+<svg id="defaultPhotoSvg" viewBox="0 0 400 500" class="hidden w-full h-full object-cover">
+    <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffe4ec"/>
+            <stop offset="50%" stop-color="#ffd1e0"/>
+            <stop offset="100%" stop-color="#fff0d9"/>
+        </linearGradient>
+    </defs>
+    <rect width="400" height="500" fill="url(#bgGrad)"/>
+    <circle cx="200" cy="210" r="110" fill="#ffffff" opacity="0.65"/>
+    <path d="M200 265 C200 265 130 215 130 172 C130 148 150 132 172 132 C186 132 196 140 200 150 C204 140 214 132 228 132 C250 132 270 148 270 172 C270 215 200 265 200 265 Z" fill="#f472b6"/>
+    <text x="200" y="340" text-anchor="middle" font-family="'Playfair Display', serif" font-size="24" font-weight="bold" fill="#4a2c36">Vanessa Desta Vierie</text>
+    <text x="200" y="372" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" fill="#9d174d">Sweet 16th Memories ✨</text>
+    <text x="200" y="405" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" fill="#be185d">(Klik tombol di bawah untuk pasang foto kita)</text>
+</svg>
 
-                        <img id="couplePhoto"
+<!-- Isi src dengan nama file foto dan hapus kata "hidden" pada class -->
+<img id="couplePhoto"
+     src="foto-desta.jpg"
+     alt="Foto Spesial Vanessa Desta Vierie"
+     class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
                              src="[file-tag: foto_konversi.jpg]"
                              alt="Foto Spesial Vanessa Desta Vierie"
                              class="hidden w-full h-full object-cover transition-transform duration-500 hover:scale-105">
                         
-                        [file-tag: foto_konversi.jpg]
                         <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-rose-600 text-xs font-bold shadow">
                             Sweet 16 ✨
                         </div>
@@ -1350,24 +1353,40 @@
         }
 
         /* =========================================================================
-           4. UNGGAH / GANTI FOTO POLAROID INTERAKTIF
-           ========================================================================= */
-        function handlePhotoUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+   4. UNGGAH / GANTI FOTO POLAROID INTERAKTIF & SIMPAN PERMANEN
+   ========================================================================= */
+window.addEventListener('DOMContentLoaded', () => {
+    const savedPhoto = localStorage.getItem('destaCustomPhoto');
+    if (savedPhoto) {
+        const imgEl = document.getElementById('couplePhoto');
+        const defaultSvg = document.getElementById('defaultPhotoSvg');
+        imgEl.src = savedPhoto;
+        imgEl.classList.remove('hidden');
+        if (defaultSvg) defaultSvg.classList.add('hidden');
+    }
+});
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const imgEl = document.getElementById('couplePhoto');
-                const defaultSvg = document.getElementById('defaultPhotoSvg');
+function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
 
-                imgEl.src = e.target.result;
-                imgEl.classList.remove('hidden');
-                if (defaultSvg) defaultSvg.classList.add('hidden');
-            };
-            reader.readAsDataURL(file);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const imgEl = document.getElementById('couplePhoto');
+        const defaultSvg = document.getElementById('defaultPhotoSvg');
+
+        imgEl.src = e.target.result;
+        imgEl.classList.remove('hidden');
+        if (defaultSvg) defaultSvg.classList.add('hidden');
+
+        try {
+            localStorage.setItem('destaCustomPhoto', e.target.result);
+        } catch (err) {
+            alert('Ukuran foto terlalu besar untuk disimpan otomatis, gunakan foto di bawah 2MB.');
         }
-
+    };
+    reader.readAsDataURL(file);
+}
         /* =========================================================================
            5. AMPLOP ANIMASI 3D & SECRET PAPER
            ========================================================================= */
